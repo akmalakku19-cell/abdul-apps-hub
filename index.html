@@ -190,6 +190,14 @@
   .pad button{height:64px;border-radius:50%;border:1px solid rgba(212,175,55,.5);background:rgba(255,255,255,.06);color:#fbf6e3;font-size:24px;cursor:pointer}
   .pad button:active{background:rgba(212,175,55,.3)}
   @media (max-width:380px){.carousel-wrap{height:326px}.card{width:min(208px,64vw);min-height:248px;padding:19px 13px 16px}.card-title{font-size:16.5px}}
+
+/* Alignment audit */
+html,body{overflow-x:clip;max-width:100%}
+#splash,#lock{padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px))}
+.sheet{max-height:94dvh;overflow:auto}
+.sheet input{max-width:100%;min-width:0;text-indent:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:46px}
+.pad{grid-template-columns:repeat(3,minmax(0,74px));justify-content:center}
 </style>
 </head>
 <body>
