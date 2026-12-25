@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:24 -->
+<!-- APP_VERSION:25 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -305,6 +305,34 @@ html,body{overflow-x:clip;max-width:100%}
 
 <script>
 (function () {
+  /* Auto-fresh: newest app pages every hub open, no manual cache clear */
+  var HUB_VERSION = 25;
+  (function freshLinks(){
+    var t = Date.now();
+    document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
+      try{
+        var u = new URL(a.getAttribute('href'), location.href);
+        u.searchParams.set('fresh', t);
+        a.setAttribute('href', u.pathname + u.search);
+      }catch(e){}
+    });
+  })();
+  (function selfUpdate(){
+    try{
+      if (sessionStorage.getItem('hubCheckedV') === String(HUB_VERSION)) return;
+      fetch(location.pathname + '?fresh=' + Date.now(), {cache:'no-store'}).then(function(r){return r.text();}).then(function(txt){
+        var m = txt.match(/APP_VERSION:(\d+)/);
+        if (!m) return;
+        var latest = parseInt(m[1],10);
+        sessionStorage.setItem('hubCheckedV', String(Math.max(latest,HUB_VERSION)));
+        if (latest > HUB_VERSION && sessionStorage.getItem('hubReloadedV') !== String(latest)) {
+          sessionStorage.setItem('hubReloadedV', String(latest));
+          var u = new URL(location.href); u.searchParams.set('v', latest);
+          location.replace(u.toString());
+        }
+      }).catch(function(){});
+    }catch(e){}
+  })();
   var splash = document.getElementById('splash');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LOCK_KEY = 'abdulAppsHub.lockHash';
