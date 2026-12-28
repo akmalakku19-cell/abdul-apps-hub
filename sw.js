@@ -1,8 +1,8 @@
-/* Abdul Apps hub — cache-first app shell (v73 clean-up).
+/* Abdul Apps hub — cache-first app shell (v74 grand size).
    Opens instantly from cache; fresh copy fetched in background for
    next open. Only hub files are cached; linked apps keep their own
    cache/version handling. PIN/data live in local/session storage. */
-var CACHE = "hub-v73";
+var CACHE = "hub-v74";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./turf-logo.jpg"];
