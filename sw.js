@@ -2,7 +2,7 @@
    Opens instantly from cache; fresh copy fetched in background for
    next open. Only hub files are cached; linked apps keep their own
    cache/version handling. PIN/data live in local/session storage. */
-var CACHE = "hub-v116";
+var CACHE = "hub-v117";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./turf-logo.jpg", "./expenses-logo.png"];
