@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:115 -->
+<!-- APP_VERSION:116 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -151,7 +151,7 @@
 
   <div class="carousel-wrap" id="carousel" aria-label="Swipe to select an app">
   <nav class="cards" aria-label="Abdul's apps">
-    <a class="card" href="../champions-arena-turf-ledger/?from=hub&v=26">
+    <a class="card" href="../champions-arena-turf-ledger/?from=hub&v=27">
       <span class="logo logo-turf"><img src="turf-logo.jpg" alt="Champions Arena original logo"></span>
       <span class="card-text">
         <span class="card-title">Champions Arena Turf Ledger</span>
@@ -169,7 +169,7 @@
       <span class="open"><span class="open-word">Open</span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
 
-    <a class="card" href="../abdul-latheef-farm/?from=hub&v=13">
+    <a class="card" href="../abdul-latheef-farm/?from=hub&v=14">
       <span class="logo logo-farm" aria-hidden="true"><span class="mark">AL</span><span class="mini">🌴</span></span>
       <span class="card-text">
         <span class="card-title">Abdul Latheef Farm</span>
@@ -178,7 +178,7 @@
       <span class="open"><span class="open-word">Open</span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
 
-    <a class="card" href="../expenses-tracker/?from=hub&v=77">
+    <a class="card" href="../expenses-tracker/?from=hub&v=78">
       <span class="logo logo-exp"><img src="expenses-logo.png" alt="Expenses Tracker wallet logo"></span>
       <span class="card-text">
         <span class="card-title">Expenses Tracker</span>
@@ -190,7 +190,7 @@
   </div>
   <div class="hint">Swipe to select</div>
   <div class="dots" id="dots"></div>
-  <a class="open-front" id="openFront" href="../champions-arena-turf-ledger/?from=hub&v=26">Open Turf Ledger →</a>
+  <a class="open-front" id="openFront" href="../champions-arena-turf-ledger/?from=hub&v=27">Open Turf Ledger →</a>
 
   <footer>
     <div class="foot-line">All your apps, one place</div>
@@ -215,7 +215,7 @@
   (function selfUpdate(){
     try{
       if (sessionStorage.getItem('hubCheckedV') === String(HUB_VERSION)) return;
-      fetch(location.pathname + '?fresh=' + Date.now(), {cache:'no-store'}).then(function(r){return r.text();}).then(function(txt){
+      fetch(location.pathname + '?fresh=' + Date.now(), {cache:'no-store',headers:{Range:'bytes=0-300'}}).then(function(r){return r.text();}).then(function(txt){
         var m = txt.match(/APP_VERSION:(\d+)/);
         if (!m) return;
         var latest = parseInt(m[1],10);
@@ -431,6 +431,6 @@
   if (lockHash() && !sessionUnlocked()) showLock(); else { markSessionUnlocked(); unlocked = true; playSplash(); }
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=77").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=78").catch(function(){});});}</script>
 </body>
 </html>
