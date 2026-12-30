@@ -7,7 +7,7 @@
    with background refresh, and ?fresh= always bypasses to network.
    Only hub files are cached; linked apps keep their own handling.
    PIN/data live in local/session storage — untouched by cache clears. */
-var CACHE = "hub-v166";
+var CACHE = "hub-v167";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./turf-logo.jpg", "./expenses-logo.png", "./farm-logo.png", "./staff-logo.png"];
