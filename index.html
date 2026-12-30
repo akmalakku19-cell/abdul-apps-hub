@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:137 -->
+<!-- APP_VERSION:138 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -162,7 +162,7 @@
     <div class="rule" aria-hidden="true"></div>
   </header>
 
-  <div class="carousel-wrap" id="carousel" aria-label="Orbiting apps — tap an app to open">
+  <div class="carousel-wrap" id="carousel" aria-label="Apps — drag to move, tap an app to open">
   <div class="orbit-centre" aria-hidden="true"><img src="icon-192.png" alt=""></div>
   <nav class="cards" aria-label="Abdul's apps">
     <a class="card" data-id="ledger" href="../champions-arena-turf-ledger/?from=hub&v=29">
@@ -206,21 +206,21 @@
     </a>
   </nav>
   </div>
-  <div class="hint" id="swipeHint">Tap an app &bull; orbit pauses on touch</div>
+  <div class="hint" id="swipeHint">Drag to move &bull; tap an app to open</div>
   <div class="dots" id="dots"></div>
   <a class="open-front" id="openFront" href="../champions-arena-turf-ledger/?from=hub&v=29">Open Turf Ledger →</a>
 
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v137</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v138</div>
   </footer>
 </main>
 
 <script>
 (function () {
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 137;
+  var HUB_VERSION = 138;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -232,7 +232,7 @@
     });
   })();
   (function selfUpdate(){
-    /* Force-update check on EVERY hub open (v137 cache fix).
+    /* Force-update check on EVERY hub open (v137 cache fix, kept in v138).
        Old bug: a sessionStorage guard skipped the check after the first
        open, and the reload used only ?v= which the old service worker
        answered from cache (ignoreSearch) — so the old page came back.
@@ -406,10 +406,10 @@
   var names = cards.map(function(c){return nameById[c.getAttribute('data-id')]||'';});
   var carousel = document.getElementById('carousel'), dotsBox = document.getElementById('dots'),
       openFront = document.getElementById('openFront');
-  /* Orbit: Ledger front/bottom, Farm right, Staff back/top, Expenses left.
-     Slow rotation (full turn ~56s); pauses on touch, edit, lock,
-     settings, splash, hidden tab and reduced-motion. Tap opens app. */
-  var angle = 0, dragging=false, startX=0, startAngle=0, moved=0, raf=null, lastT=0;
+  /* Orbit MANUAL ONLY (v138): Ledger front/bottom, Farm right, Staff
+     back/top, Expenses left. No auto rotation — Abdul moves it himself
+     by dragging; dots bring an app to front. Tap opens app. */
+  var angle = 0, dragging=false, startX=0, startAngle=0, moved=0;
   var dots=[];
   function buildDots(){
     dotsBox.innerHTML=''; dots=cards.map(function(_,i){
@@ -436,7 +436,7 @@
   document.getElementById('editBtn').addEventListener('click',function(){
     editing=!editing; document.body.classList.toggle('editing',editing);
     this.textContent=editing?'Done':'Edit';
-    document.getElementById('swipeHint').textContent=editing?'‹ › tap cheythu app shift cheyyu':'Tap an app \u2022 orbit pauses on touch';
+    document.getElementById('swipeHint').textContent=editing?'‹ › tap cheythu app shift cheyyu':'Drag to move \u2022 tap an app to open';
   });
   cards.forEach(function(card){
     card.querySelectorAll('.shiftbtn').forEach(function(b){
@@ -470,18 +470,8 @@
     openFront.href = cards[f].getAttribute('href');
     openFront.textContent = 'Open ' + names[f] + ' \u2192';
   }
-  function orbitPaused(){
-    return dragging || editing || reduced || document.hidden || !splashDone ||
-      lockEl.classList.contains('show') || bg.classList.contains('show');
-  }
-  function tick(t){
-    raf = requestAnimationFrame(tick);
-    if (!lastT) lastT = t;
-    var dt = Math.min(t-lastT, 100); lastT = t;
-    if (!orbitPaused()) { angle += dt * (Math.PI*2/56000); render(); }
-  }
   function rotateTo(i){
-    /* Bring card i to front (bottom) by the shortest turn, then resume. */
+    /* Bring card i to front (bottom) by the shortest turn. */
     var want = i*(Math.PI/2), twoPi = Math.PI*2;
     var cur = ((angle % twoPi)+twoPi)%twoPi;
     var diff = want - cur;
@@ -515,14 +505,13 @@
   });
   window.addEventListener('resize', render);
   applyOrder(false);
-  raf = requestAnimationFrame(tick);
 
   if (lockHash() && !sessionUnlocked()) showLock(); else { markSessionUnlocked(); unlocked = true; playSplash(); }
 })();
 </script>
 <script>
 if("serviceWorker" in navigator){
-  /* v137: never let the SW script itself come from HTTP cache, ask for
+  /* v137/v138: never let the SW script itself come from HTTP cache, ask for
      an update on every open / return-to-front, and reload once when a
      new worker takes control so the new page shows immediately. */
   var hubReloading=false;
@@ -536,7 +525,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=137",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=138",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
