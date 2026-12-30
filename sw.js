@@ -1,4 +1,4 @@
-/* Abdul Apps hub — v141 smooth orbit moving + drag to centre (fully round circles/names from v140, cache force-update fix from v137 kept).
+/* Abdul Apps hub — v142 premium carousel + swipe up to open (Clean Dark Swipe Carousel, premium depth; cache force-update fix from v137 kept).
    Problem (v136 and earlier): navigations were cache-first with
    ignoreSearch, so a force reload like ?v=136 was answered with the
    OLD cached page and the new design never showed on the phone.
@@ -7,7 +7,7 @@
    with background refresh, and ?fresh= always bypasses to network.
    Only hub files are cached; linked apps keep their own handling.
    PIN/data live in local/session storage — untouched by cache clears. */
-var CACHE = "hub-v141";
+var CACHE = "hub-v142";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./turf-logo.jpg", "./expenses-logo.png", "./farm-logo.png", "./staff-logo.png"];
