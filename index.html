@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:136 -->
+<!-- APP_VERSION:137 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -213,13 +213,14 @@
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v137</div>
   </footer>
 </main>
 
 <script>
 (function () {
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 136;
+  var HUB_VERSION = 137;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -231,20 +232,44 @@
     });
   })();
   (function selfUpdate(){
-    try{
-      if (sessionStorage.getItem('hubCheckedV') === String(HUB_VERSION)) return;
-      fetch(location.pathname + '?fresh=' + Date.now(), {cache:'no-store',headers:{Range:'bytes=0-300'}}).then(function(r){return r.text();}).then(function(txt){
-        var m = txt.match(/APP_VERSION:(\d+)/);
-        if (!m) return;
-        var latest = parseInt(m[1],10);
-        sessionStorage.setItem('hubCheckedV', String(Math.max(latest,HUB_VERSION)));
-        if (latest > HUB_VERSION && sessionStorage.getItem('hubReloadedV') !== String(latest)) {
-          sessionStorage.setItem('hubReloadedV', String(latest));
-          var u = new URL(location.href); u.searchParams.set('v', latest);
-          location.replace(u.toString());
-        }
-      }).catch(function(){});
-    }catch(e){}
+    /* Force-update check on EVERY hub open (v137 cache fix).
+       Old bug: a sessionStorage guard skipped the check after the first
+       open, and the reload used only ?v= which the old service worker
+       answered from cache (ignoreSearch) — so the old page came back.
+       Now: no session guard, and the reload URL carries ?fresh= which
+       every hub SW version bypasses straight to the network. */
+    function check(){
+      try{
+        fetch(location.pathname + '?fresh=' + Date.now(), {cache:'no-store',headers:{Range:'bytes=0-300'}}).then(function(r){return r.text();}).then(function(txt){
+          var m = txt.match(/APP_VERSION:(\d+)/);
+          if (!m) return;
+          var latest = parseInt(m[1],10);
+          if (latest > HUB_VERSION) {
+            var key = 'hubReloadedV' + latest;
+            var tries = 0;
+            try{ tries = parseInt(sessionStorage.getItem(key)||'0',10)||0; }catch(e){}
+            if (tries >= 3) return; /* loop guard: max 3 force reloads */
+            try{ sessionStorage.setItem(key, String(tries+1)); }catch(e){}
+            var go = function(){
+              var u = new URL(location.href);
+              u.searchParams.set('v', latest);
+              u.searchParams.set('fresh', Date.now());
+              location.replace(u.toString());
+            };
+            /* Drop every hub cache first so nothing stale can answer. */
+            if (window.caches && caches.keys) {
+              caches.keys().then(function(keys){
+                return Promise.all(keys.filter(function(k){return k.indexOf('hub-')===0;}).map(function(k){return caches.delete(k);}));
+              }).then(go, go);
+            } else go();
+          }
+        }).catch(function(){});
+      }catch(e){}
+    }
+    check();
+    /* Re-check when the hub comes back to front (iOS keeps PWAs alive). */
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) check(); });
+    window.addEventListener('pageshow', function(e){ if (e.persisted) check(); });
   })();
   var splash = document.getElementById('splash');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -495,6 +520,39 @@
   if (lockHash() && !sessionUnlocked()) showLock(); else { markSessionUnlocked(); unlocked = true; playSplash(); }
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=136").catch(function(){});});}</script>
+<script>
+if("serviceWorker" in navigator){
+  /* v137: never let the SW script itself come from HTTP cache, ask for
+     an update on every open / return-to-front, and reload once when a
+     new worker takes control so the new page shows immediately. */
+  var hubReloading=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(hubReloading) return; hubReloading=true;
+    try{
+      var last=parseInt(sessionStorage.getItem("hubCtrlReloadedAt")||"0",10)||0;
+      if(Date.now()-last<15000) return; /* loop guard */
+      sessionStorage.setItem("hubCtrlReloadedAt",String(Date.now()));
+    }catch(e){}
+    location.reload();
+  });
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js?v=137",{updateViaCache:"none"}).then(function(reg){
+      function ask(){ try{ reg.update(); }catch(e){} }
+      ask();
+      document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
+      window.addEventListener("pageshow",ask);
+      if(reg.waiting){ try{ reg.waiting.postMessage({type:"SKIP_WAITING"}); }catch(e){} }
+      reg.addEventListener("updatefound",function(){
+        var w=reg.installing; if(!w) return;
+        w.addEventListener("statechange",function(){
+          if(w.state==="installed" && navigator.serviceWorker.controller){
+            try{ w.postMessage({type:"SKIP_WAITING"}); }catch(e){}
+          }
+        });
+      });
+    }).catch(function(){});
+  });
+}
+</script>
 </body>
 </html>

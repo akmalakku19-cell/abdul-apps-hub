@@ -1,8 +1,13 @@
-/* Abdul Apps hub — cache-first app shell (v76 grand size).
-   Opens instantly from cache; fresh copy fetched in background for
-   next open. Only hub files are cached; linked apps keep their own
-   cache/version handling. PIN/data live in local/session storage. */
-var CACHE = "hub-v136";
+/* Abdul Apps hub — v137 cache force-update fix.
+   Problem (v136 and earlier): navigations were cache-first with
+   ignoreSearch, so a force reload like ?v=136 was answered with the
+   OLD cached page and the new design never showed on the phone.
+   Fix: page navigations are NETWORK-FIRST (fresh HTML whenever online,
+   cached copy only as offline/slow fallback), assets stay cache-first
+   with background refresh, and ?fresh= always bypasses to network.
+   Only hub files are cached; linked apps keep their own handling.
+   PIN/data live in local/session storage — untouched by cache clears. */
+var CACHE = "hub-v137";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./turf-logo.jpg", "./expenses-logo.png", "./farm-logo.png"];
@@ -25,6 +30,11 @@ self.addEventListener("activate", function (e) {
   );
 });
 
+/* Page asks a waiting worker to take over immediately. */
+self.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
@@ -33,8 +43,35 @@ self.addEventListener("fetch", function (e) {
   /* Only this hub folder — never intercept linked apps. */
   var scope = new URL("./", self.location.href).pathname;
   if (url.pathname.indexOf(scope) !== 0) return;
-  /* Hub self-update check must always reach the network. */
+  /* Self-update check / force reload must always reach the network. */
   if (url.searchParams.has("fresh")) return;
+
+  var isPage = req.mode === "navigate" ||
+    url.pathname === scope ||
+    /\/index\.html$/.test(url.pathname);
+
+  if (isPage) {
+    /* NETWORK-FIRST for the page itself: a new upload shows on the
+       very next open. Cache is only the offline/slow fallback, and
+       every fresh copy replaces the cached one. */
+    e.respondWith(
+      fetch(req, { cache: "no-store" }).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) {
+            c.put("./index.html", copy);
+          });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match("./index.html", { ignoreSearch: true })
+          .then(function (hit) { return hit || caches.match(req, { ignoreSearch: true }); });
+      })
+    );
+    return;
+  }
+
+  /* Assets (icons/logos/manifest): cache-first, refresh in background. */
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       var network = fetch(req).then(function (res) {
