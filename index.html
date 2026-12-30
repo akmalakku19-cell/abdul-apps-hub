@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:134 -->
+<!-- APP_VERSION:135 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -40,6 +40,12 @@
   h1 .gold{color:var(--gold)}
   .sub{margin-top:9px;font-size:13px;letter-spacing:3.6px;text-transform:uppercase;color:#b8b3a4}
   .rule{width:74px;height:3px;border-radius:99px;margin:20px auto 0;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+  .editbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;z-index:40;height:40px;padding:0 16px;border-radius:99px;border:1px solid rgba(212,175,55,.55);background:rgba(10,10,10,.72);color:var(--gold);font-size:13px;font-weight:800;cursor:pointer}
+  body.editing .editbtn{background:linear-gradient(145deg,#f0d98c,var(--gold2));color:#141005}
+  .shiftbtns{display:none;gap:8px;margin-top:2px}
+  body.editing .shiftbtns{display:flex}
+  .shiftbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(212,175,55,.7);background:rgba(212,175,55,.14);color:var(--gold);font-size:20px;line-height:36px;text-align:center;cursor:pointer;user-select:none}
+  body.editing .card .open{visibility:hidden}
   .gear{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;z-index:40;width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,175,55,.55);background:rgba(10,10,10,.72);color:var(--gold);font-size:19px;cursor:pointer}
   .carousel-wrap{position:relative;height:342px;margin:8px auto 0;max-width:560px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:visible}
   .carousel-wrap:active{cursor:grabbing}
@@ -110,6 +116,7 @@
 </div>
 
 
+<button class="editbtn" id="editBtn" aria-label="Edit app order">Edit</button>
 <button class="gear" id="gearBtn" aria-label="Settings">⚙️</button>
 <div id="lock" role="dialog" aria-label="Hub locked">
   <div class="bismillah-small" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
@@ -152,46 +159,50 @@
 
   <div class="carousel-wrap" id="carousel" aria-label="Swipe to select an app">
   <nav class="cards" aria-label="Abdul's apps">
-    <a class="card" href="../champions-arena-turf-ledger/?from=hub&v=28">
+    <a class="card" data-id="ledger" href="../champions-arena-turf-ledger/?from=hub&v=29">
       <span class="logo logo-turf"><img src="turf-logo.jpg" alt="Champions Arena original logo"></span>
       <span class="card-text">
         <span class="card-title">Champions Arena Turf Ledger</span>
         <span class="card-desc">Turf income, expenses, partner shares &amp; reports.</span>
       </span>
+      <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
       <span class="open"><span class="open-word">Open</span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
 
-    <a class="card" href="../champions-arena-booking/">
+    <a class="card" data-id="staff" href="../champions-arena-booking/?v=20">
       <span class="logo logo-book" aria-hidden="true"><span class="mark">SB</span><span class="mini">📅</span></span>
       <span class="card-text">
         <span class="card-title">Staff Bookings</span>
         <span class="card-desc">Staff turf bookings — dashboard, timetable &amp; booked list.</span>
       </span>
+      <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
       <span class="open"><span class="open-word">Open</span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
 
-    <a class="card" href="../abdul-latheef-farm/?from=hub&v=24">
+    <a class="card" data-id="farm" href="../abdul-latheef-farm/?from=hub&v=25">
       <span class="logo logo-farm"><img src="farm-logo.png" alt="Abdul Latheef Farm Gold Harvest logo"></span>
       <span class="card-text">
         <span class="card-title">Abdul Latheef Farm</span>
         <span class="card-desc">Farm income, expenses, budget &amp; crop rates ticker.</span>
       </span>
+      <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
       <span class="open"><span class="open-word">Open</span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
 
-    <a class="card" href="../expenses-tracker/?from=hub&v=85">
+    <a class="card" data-id="expenses" href="../expenses-tracker/?from=hub&v=86">
       <span class="logo logo-exp"><img src="expenses-logo.png" alt="Expenses Tracker wallet logo"></span>
       <span class="card-text">
         <span class="card-title">Expenses Tracker</span>
         <span class="card-desc">Personal income, expenses, cards, EMI &amp; My Money.</span>
       </span>
+      <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
       <span class="open"><span class="open-word">Open</span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
   </nav>
   </div>
-  <div class="hint">Swipe to select</div>
+  <div class="hint" id="swipeHint">Swipe to select</div>
   <div class="dots" id="dots"></div>
-  <a class="open-front" id="openFront" href="../champions-arena-turf-ledger/?from=hub&v=28">Open Turf Ledger →</a>
+  <a class="open-front" id="openFront" href="../champions-arena-turf-ledger/?from=hub&v=29">Open Turf Ledger →</a>
 
   <footer>
     <div class="foot-line">All your apps, one place</div>
@@ -202,7 +213,7 @@
 <script>
 (function () {
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 77;
+  var HUB_VERSION = 135;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -349,16 +360,57 @@
   });
 
   /* ---------- Clean swipe carousel ---------- */
+  var ORDER_KEY='abdulAppsHub.appOrder';
+  var nameById={ledger:'Turf Ledger',staff:'Staff Bookings',farm:'Abdul Latheef Farm',expenses:'Expenses Tracker'};
+  /* Default: Ledger centre, Expenses left, Farm right, Staff behind */
+  var defaultOrder=['ledger','farm','staff','expenses'];
+  function loadOrder(){
+    try{var o=JSON.parse(localStorage.getItem(ORDER_KEY));
+      if(Array.isArray(o)&&o.length===4&&defaultOrder.every(function(id){return o.indexOf(id)>=0;}))return o;
+    }catch(e){}
+    return defaultOrder.slice();
+  }
+  var appOrder=loadOrder(), editing=false;
   var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var names = ['Turf Ledger','Staff Bookings','Abdul Latheef Farm','Expenses Tracker'];
+  var names = cards.map(function(c){return nameById[c.getAttribute('data-id')]||'';});
   var carousel = document.getElementById('carousel'), dotsBox = document.getElementById('dots'),
       openFront = document.getElementById('openFront');
   var pos = 0, target = 0, dragging=false, startX=0, startPos=0, moved=0, raf=null;
-  var dots = cards.map(function(_,i){
-    var d=document.createElement('button'); d.type='button'; d.className='dot';
-    d.setAttribute('aria-label','Select '+names[i]);
-    d.addEventListener('click', function(){ rotateTo(i); });
-    dotsBox.appendChild(d); return d;
+  var dots=[];
+  function buildDots(){
+    dotsBox.innerHTML=''; dots=cards.map(function(_,i){
+      var d=document.createElement('button'); d.type='button'; d.className='dot';
+      d.setAttribute('aria-label','Select '+names[i]);
+      d.addEventListener('click', function(){ rotateTo(i); });
+      dotsBox.appendChild(d); return d;
+    });
+  }
+  function applyOrder(keepPos){
+    var nav=document.querySelector('.cards');
+    cards.sort(function(a,b){return appOrder.indexOf(a.getAttribute('data-id'))-appOrder.indexOf(b.getAttribute('data-id'));});
+    cards.forEach(function(c){nav.appendChild(c);});
+    names=cards.map(function(c){return nameById[c.getAttribute('data-id')]||'';});
+    if(!keepPos){pos=0;target=0;}
+    buildDots(); render();
+  }
+  function shiftCard(id,dir){
+    var i=appOrder.indexOf(id), j=(i+dir+appOrder.length)%appOrder.length;
+    var tmp=appOrder[i]; appOrder[i]=appOrder[j]; appOrder[j]=tmp;
+    try{localStorage.setItem(ORDER_KEY,JSON.stringify(appOrder));}catch(e){}
+    applyOrder(true);
+  }
+  document.getElementById('editBtn').addEventListener('click',function(){
+    editing=!editing; document.body.classList.toggle('editing',editing);
+    this.textContent=editing?'Done':'Edit';
+    document.getElementById('swipeHint').textContent=editing?'‹ › tap cheythu app shift cheyyu':'Swipe to select';
+  });
+  cards.forEach(function(card){
+    card.querySelectorAll('.shiftbtn').forEach(function(b){
+      b.addEventListener('click',function(e){
+        e.preventDefault(); e.stopPropagation();
+        shiftCard(card.getAttribute('data-id'),parseInt(b.getAttribute('data-shift'),10));
+      });
+    });
   });
   function frontIndex(){
     var n = cards.length;
@@ -421,17 +473,18 @@
   }, {passive:false});
   cards.forEach(function(card,i){
     card.addEventListener('click', function(e){
+      if (editing) { e.preventDefault(); return; }
       if (moved > 8) { e.preventDefault(); moved=0; return; }
       if (i !== frontIndex()) { e.preventDefault(); rotateTo(i); }
       if (unlocked) markSessionUnlocked(); /* front card: follow its relative link */
     });
   });
   window.addEventListener('resize', render);
-  render();
+  applyOrder(false);
 
   if (lockHash() && !sessionUnlocked()) showLock(); else { markSessionUnlocked(); unlocked = true; playSplash(); }
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=78").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=135").catch(function(){});});}</script>
 </body>
 </html>
