@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:143 -->
+<!-- APP_VERSION:144 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   :root{--gold:#e8c96a;--gold2:#d4af37;--ink:#fbf6e3;--mut:#cfc9b8;--r-s:12px;--r-m:16px;--r-l:20px}
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   html,body{min-height:100%;overflow-x:clip;max-width:100%}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#f5efdc;background:radial-gradient(2px 2px at 12% 22%,rgba(240,217,140,.55),transparent 60%),radial-gradient(2px 2px at 84% 16%,rgba(240,217,140,.45),transparent 60%),radial-gradient(1.6px 1.6px at 70% 64%,rgba(240,217,140,.4),transparent 60%),radial-gradient(1.6px 1.6px at 22% 78%,rgba(240,217,140,.35),transparent 60%),radial-gradient(2px 2px at 92% 48%,rgba(240,217,140,.35),transparent 60%),radial-gradient(1.6px 1.6px at 6% 56%,rgba(240,217,140,.3),transparent 60%),repeating-conic-gradient(from -90deg at 50% 34%,rgba(212,175,55,.055) 0deg 4deg,transparent 4deg 14deg),radial-gradient(760px 520px at 50% 30%,rgba(212,175,55,.20),rgba(212,175,55,.05) 46%,transparent 68%),linear-gradient(180deg,#0a0906,#030303 55%,#000);min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px calc(env(safe-area-inset-bottom,0px) + 26px)}
   #splash{position:fixed;inset:0;z-index:50;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(640px 420px at 50% 16%,rgba(212,175,55,.12),transparent 62%),linear-gradient(180deg,#070707,#000);transition:opacity .55s ease,visibility .55s}
@@ -203,14 +203,14 @@
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v143</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v144</div>
   </footer>
 </main>
 
 <script>
 (function () {
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 143;
+  var HUB_VERSION = 144;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -222,7 +222,7 @@
     });
   })();
   (function selfUpdate(){
-    /* Force-update check on EVERY hub open (v137 cache fix, kept in v143).
+    /* Force-update check on EVERY hub open (v137 cache fix, kept in v144).
        Old bug: a sessionStorage guard skipped the check after the first
        open, and the reload used only ?v= which the old service worker
        answered from cache (ignoreSearch) — so the old page came back.
@@ -260,6 +260,48 @@
     /* Re-check when the hub comes back to front (iOS keeps PWAs alive). */
     document.addEventListener('visibilitychange', function(){ if (!document.hidden) check(); });
     window.addEventListener('pageshow', function(e){ if (e.persisted) check(); });
+  })();
+  /* ---------- No double-tap zoom (v144) ----------
+     Abdul: page double click/tap cheyyumbol zoom in aavanda.
+     Layers: CSS touch-action:manipulation (double-tap zoom off,
+     scroll kept; carousel keeps touch-action:none for swipe-up),
+     plus this guard for iOS Safari, which ignores user-scalable —
+     a second quick tap in the same spot has its touchend cancelled
+     so no zoom (and no click) fires. Viewport is left scalable so
+     pinch zoom still works where the browser allows it.
+     PIN pad, settings inputs/buttons and other real controls are
+     exempt so fast PIN entry and button taps always register;
+     swipes (moved >12px), long presses and multi-touch/pinch are
+     never touched. */
+  (function noDoubleTapZoom(){
+    var lastTapEnd = 0, lastX = 0, lastY = 0;
+    var startX = 0, startY = 0, startT = 0, tracking = false;
+    function exempt(t){
+      return !!(t && t.closest &&
+        t.closest('input,textarea,select,label,.pad,.btn,.editbtn,.gear,.dot,.shiftbtn'));
+    }
+    document.addEventListener('touchstart', function(e){
+      if (e.touches.length !== 1) { tracking = false; lastTapEnd = 0; return; }
+      var t = e.touches[0];
+      startX = t.clientX; startY = t.clientY; startT = Date.now(); tracking = true;
+    }, {passive:true});
+    document.addEventListener('touchend', function(e){
+      if (!tracking || e.touches.length > 0 || !e.changedTouches.length) { tracking = false; return; }
+      tracking = false;
+      var t = e.changedTouches[0], now = Date.now();
+      var moved = Math.max(Math.abs(t.clientX-startX), Math.abs(t.clientY-startY));
+      if (moved > 12 || now - startT > 600 || exempt(e.target)) { lastTapEnd = 0; return; }
+      if (now - lastTapEnd <= 400 &&
+          Math.abs(t.clientX-lastX) <= 48 && Math.abs(t.clientY-lastY) <= 48) {
+        e.preventDefault(); /* second tap: no zoom, no click */
+        lastTapEnd = 0;
+        return;
+      }
+      lastTapEnd = now; lastX = t.clientX; lastY = t.clientY;
+    }, {passive:false});
+    document.addEventListener('dblclick', function(e){
+      if (!exempt(e.target)) e.preventDefault();
+    });
   })();
   var splash = document.getElementById('splash');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -380,7 +422,7 @@
     });
   });
 
-  /* ---------- Premium Carousel + Swipe Up to Open (v143) ----------
+  /* ---------- Premium Carousel + Swipe Up to Open (v144) ----------
      Abdul approved the Premium Depth v2 demo: back to his Clean
      Dark Swipe Carousel, more premium (gold glow, glass sheen,
      inner bevel, logo ring + pedestal glow, floor shadow), and
@@ -389,6 +431,7 @@
      expand. Tap alone does not open; side-card tap selects.
      v143 (Abdul): cards show name + logo only — arrow chevrons,
      card descriptions, swipe hint and steps pill removed.
+     v144 (Abdul): no double-tap zoom on the hub page.
      Default: Ledger centre, Expenses left, Farm right, Staff
      behind; Edit shift order still saved. PIN/session, splash,
      settings and the v137 cache force-update fix untouched. */
@@ -588,7 +631,7 @@
 </script>
 <script>
 if("serviceWorker" in navigator){
-  /* v137-v143: never let the SW script itself come from HTTP cache, ask for
+  /* v137-v144: never let the SW script itself come from HTTP cache, ask for
      an update on every open / return-to-front, and reload once when a
      new worker takes control so the new page shows immediately. */
   var hubReloading=false;
@@ -602,7 +645,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=143",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=144",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
