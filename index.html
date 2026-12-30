@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:140 -->
+<!-- APP_VERSION:141 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -32,6 +32,7 @@
   @keyframes monoIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 5px rgba(212,175,55,.08),0 14px 34px rgba(0,0,0,.5),0 0 20px rgba(212,175,55,.22)}50%{box-shadow:0 0 0 8px rgba(212,175,55,.05),0 14px 34px rgba(0,0,0,.5),0 0 34px rgba(212,175,55,.42)}}
   @keyframes load{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+  @keyframes ringSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
   .wrap{max-width:560px;margin:0 auto}
   header{text-align:center;padding:10px 4px 4px}
   .crest{width:86px;height:86px;margin:0 auto 12px;border-radius:50%;display:block;object-fit:cover;border:1px solid rgba(212,175,55,.55);box-shadow:0 14px 34px rgba(0,0,0,.65)}
@@ -54,7 +55,7 @@
   .carousel-wrap:active{cursor:grabbing}
   .carousel-wrap::before,.carousel-wrap::after{content:"";position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
   .carousel-wrap::before{width:min(66vw,352px);height:min(66vw,352px);border:1px solid rgba(212,175,55,.34);box-shadow:0 0 34px rgba(212,175,55,.10),inset 0 0 34px rgba(212,175,55,.05)}
-  .carousel-wrap::after{width:min(54vw,286px);height:min(54vw,286px);border:1px dashed rgba(212,175,55,.18)}
+  .carousel-wrap::after{width:min(54vw,286px);height:min(54vw,286px);border:1px dashed rgba(212,175,55,.18);animation:ringSpin 48s linear infinite}
   .orbit-centre{position:absolute;left:50%;top:50%;z-index:5;width:112px;height:112px;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 35% 28%,#2a2412,#090909 72%);border:2px dashed rgba(232,201,106,.75);box-shadow:0 18px 42px rgba(0,0,0,.68),0 0 30px rgba(212,175,55,.28);pointer-events:none;transition:box-shadow .18s ease,border-color .18s ease,background .18s ease}
   .orbit-centre.hot{border-color:#f0d98c;background:radial-gradient(circle at 50% 40%,rgba(212,175,55,.38),#141005 74%);box-shadow:0 0 0 8px rgba(212,175,55,.14),0 0 54px rgba(212,175,55,.75)}
   .drop-label{font-size:9px;font-weight:800;letter-spacing:2.4px;color:var(--gold);text-transform:uppercase}
@@ -80,6 +81,8 @@
   .open .arrow{font-size:15px;line-height:1}
   .card.dragging{transition:none;cursor:grabbing;border-color:rgba(232,201,106,.95);box-shadow:0 28px 56px rgba(0,0,0,.75),0 0 34px rgba(212,175,55,.45)}
   .card.opening{transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .55s ease;border-color:#f0d98c;box-shadow:0 0 64px rgba(212,175,55,.85)}
+  body.orbiting .card:not(.dragging):not(.opening):not(.returning){transition:border-color .18s ease,box-shadow .18s ease}
+  .card.returning{transition:transform .48s cubic-bezier(.2,.9,.25,1.15),opacity .3s ease,border-color .18s ease,box-shadow .18s ease}
   body.opening-app .card:not(.opening){opacity:.25!important}
   .card.front .open{background:linear-gradient(145deg,#f0d98c,var(--gold2));color:#141005;border-color:transparent}
   .hint{text-align:center;font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:#8f8a7c;margin-top:0}
@@ -214,19 +217,19 @@
     </a>
   </nav>
   </div>
-  <div class="hint" id="swipeHint">App drag cheythu centre-il idu &bull; drop = open</div>
+  <div class="hint" id="swipeHint">Orbit moving &bull; app drag cheythu centre-il idu &bull; drop = open</div>
 
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v140</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v141</div>
   </footer>
 </main>
 
 <script>
 (function () {
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 140;
+  var HUB_VERSION = 141;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -238,7 +241,7 @@
     });
   })();
   (function selfUpdate(){
-    /* Force-update check on EVERY hub open (v137 cache fix, kept in v140).
+    /* Force-update check on EVERY hub open (v137 cache fix, kept in v141).
        Old bug: a sessionStorage guard skipped the check after the first
        open, and the reload used only ?v= which the old service worker
        answered from cache (ignoreSearch) — so the old page came back.
@@ -396,14 +399,18 @@
     });
   });
 
-  /* ---------- Drag to Centre (v140 fully round) ----------
-     Abdul: "app drag cheyth centeril vaan idanam, apo aa app nice
-     ai open awanam animated". Apps sit around the AK7 centre
-     (Ledger bottom, Farm right, Staff top, Expenses left by
-     default; Edit shift order still saved). No auto rotate, tap
-     does NOT open — drag an app into the centre drop zone: ring
-     glows, drop -> app expands with glow -> opens. Drop outside
-     -> app smoothly returns to its place. */
+  /* ---------- Smooth Orbit + Drag to Centre (v141) ----------
+     Abdul: "Hub ok da but orbit pole moving add aak smooth ai ath
+     kanan oru resam analo". Fully round apps now orbit smoothly
+     around the AK7 centre (one slow turn, front app bigger and
+     brighter, back app smaller and dimmer), starting Ledger
+     bottom, Farm right, Staff top, Expenses left by default;
+     Edit shift order still saved. Orbit eases to a pause while
+     dragging / editing / opening / locked / settings / splash /
+     tab hidden, and eases back in after. Tap does NOT open —
+     drag an app into the centre drop zone: ring glows, drop ->
+     app expands with glow -> opens. Drop outside -> app smoothly
+     returns to its orbit place, then orbiting resumes. */
   var ORDER_KEY='abdulAppsHub.appOrder';
   var nameById={ledger:'Turf Ledger',staff:'Staff Bookings',farm:'Abdul Latheef Farm',expenses:'Expenses Tracker'};
   var defaultOrder=['ledger','farm','staff','expenses'];
@@ -417,21 +424,26 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
   var carousel = document.getElementById('carousel');
   var centre = document.getElementById('dropCentre');
-  /* slot angle per position: 0 bottom, 1 right, 2 top, 3 left */
+  /* slot angle per position: 0 bottom, 1 right, 2 top, 3 left,
+     plus the live orbit angle so all four move together. */
+  var orbitAngle=0, orbitVel=0, orbitLast=0, returningUntil=0;
   function slotPos(i){
     var w = carousel.clientWidth || 360;
     var rx = Math.min(w*0.376, 174), ry = 160;
-    var a = Math.PI/2 - i*(Math.PI/2);
-    return {x: Math.cos(a)*rx, y: Math.sin(a)*ry};
+    var a = Math.PI/2 - i*(Math.PI/2) + orbitAngle;
+    return {x: Math.cos(a)*rx, y: Math.sin(a)*ry, depth: Math.sin(a)};
   }
+  function depthScale(pos){ return 0.90 + 0.16*((pos.depth+1)/2); }
   function place(card,i,extra){
     var pos = slotPos(i);
-    card.style.transform = 'translate(-50%,-50%) translate('+pos.x.toFixed(1)+'px,'+pos.y.toFixed(1)+'px)' + (extra||'');
-    card.style.zIndex = String(10+i);
-    card.style.opacity = '1';
+    card.style.transform = 'translate(-50%,-50%) translate('+pos.x.toFixed(1)+'px,'+pos.y.toFixed(1)+'px) scale('+depthScale(pos).toFixed(3)+')' + (extra||'');
+    card.style.zIndex = String(10+Math.round((pos.depth+1)*5));
+    card.style.opacity = (0.80 + 0.20*((pos.depth+1)/2)).toFixed(3);
   }
   function render(){
-    cards.forEach(function(card,i){ if(!card.classList.contains('dragging') && !card.classList.contains('opening')) place(card,i); });
+    cards.forEach(function(card,i){
+      if(!card.classList.contains('dragging') && !card.classList.contains('opening') && !card.classList.contains('returning')) place(card,i);
+    });
   }
   function applyOrder(){
     var nav=document.querySelector('.cards');
@@ -448,7 +460,10 @@
   document.getElementById('editBtn').addEventListener('click',function(){
     editing=!editing; document.body.classList.toggle('editing',editing);
     this.textContent=editing?'Done':'Edit';
-    document.getElementById('swipeHint').textContent=editing?'‹ › tap cheythu app shift cheyyu':'App drag cheythu centre-il idu \u2022 drop = open';
+    /* Entering Edit: orbit eases to a stop, then tick drops the
+       orbiting class so shift swaps animate. Done: orbit resumes. */
+    if(!editing && !reduced) document.body.classList.add('orbiting');
+    document.getElementById('swipeHint').textContent=editing?'‹ › tap cheythu app shift cheyyu':'Orbit moving \u2022 app drag cheythu centre-il idu \u2022 drop = open';
   });
   cards.forEach(function(card){
     card.querySelectorAll('.shiftbtn').forEach(function(b){
@@ -460,10 +475,9 @@
   });
 
   /* --- drag one app --- */
-  var drag=null; /* {card,index,startX,startY,dx,dy,moved} */
-  function centreDist(dx,dy,index){
-    var pos=slotPos(index);
-    var cx=pos.x+dx, cy=pos.y+dy;
+  var drag=null; /* {card,index,startX,startY,dx,dy,moved,baseX,baseY} */
+  function centreDist(dx,dy,d){
+    var cx=d.baseX+dx, cy=d.baseY+dy;
     return Math.sqrt(cx*cx+cy*cy);
   }
   function dropRadius(){ return Math.max(70, (centre.clientWidth||112)*0.64); }
@@ -471,7 +485,7 @@
     if (opening) return; opening=true;
     if (unlocked) markSessionUnlocked();
     document.body.classList.add('opening-app');
-    card.classList.remove('dragging'); card.classList.add('opening');
+    card.classList.remove('dragging','returning'); card.classList.add('opening');
     card.style.zIndex='40'; card.style.opacity='1';
     /* expand at centre with glow, then go */
     card.style.transform='translate(-50%,-50%) translate(0px,0px) scale(1.55)';
@@ -483,8 +497,11 @@
       if (editing || opening) return;
       if (e.target.closest && e.target.closest('.shiftbtn')) return;
       var index=cards.indexOf(card);
-      drag={card:card,index:index,startX:e.clientX,startY:e.clientY,dx:0,dy:0,moved:0,id:e.pointerId};
+      var base=slotPos(index); /* freeze this app's orbit place for the drag */
+      returningUntil=0; card.classList.remove('returning');
+      drag={card:card,index:index,startX:e.clientX,startY:e.clientY,dx:0,dy:0,moved:0,id:e.pointerId,baseX:base.x,baseY:base.y};
       card.classList.add('dragging');
+      card.style.opacity='1';
       card.style.zIndex='35';
       try{ card.setPointerCapture(e.pointerId); }catch(err){}
       e.preventDefault();
@@ -493,10 +510,9 @@
       if (!drag || drag.card!==card || e.pointerId!==drag.id) return;
       drag.dx=e.clientX-drag.startX; drag.dy=e.clientY-drag.startY;
       drag.moved=Math.max(drag.moved,Math.abs(drag.dx),Math.abs(drag.dy));
-      var pos=slotPos(drag.index);
-      var near=centreDist(drag.dx,drag.dy,drag.index) < dropRadius();
+      var near=centreDist(drag.dx,drag.dy,drag) < dropRadius();
       var scale=near?1.14:1.06;
-      card.style.transform='translate(-50%,-50%) translate('+(pos.x+drag.dx).toFixed(1)+'px,'+(pos.y+drag.dy).toFixed(1)+'px) scale('+scale+')';
+      card.style.transform='translate(-50%,-50%) translate('+(drag.baseX+drag.dx).toFixed(1)+'px,'+(drag.baseY+drag.dy).toFixed(1)+'px) scale('+scale+')';
       centre.classList.toggle('hot',near);
     });
     function finish(e,cancelled){
@@ -504,9 +520,13 @@
       var d=drag; drag=null;
       centre.classList.remove('hot');
       card.classList.remove('dragging');
-      if (!cancelled && centreDist(d.dx,d.dy,d.index) < dropRadius()) { openApp(card); return; }
-      /* dropped outside centre: smooth return to its place */
+      if (!cancelled && centreDist(d.dx,d.dy,d) < dropRadius()) { openApp(card); return; }
+      /* dropped outside centre: smooth return to its orbit place,
+         orbit stays paused until it lands, then eases back in */
+      returningUntil=Date.now()+500;
+      card.classList.add('returning');
       place(card,d.index);
+      setTimeout(function(){ card.classList.remove('returning'); render(); },500);
     }
     card.addEventListener('pointerup', function(e){ finish(e,false); });
     card.addEventListener('pointercancel', function(e){ finish(e,true); });
@@ -518,16 +538,39 @@
     });
     card.addEventListener('dragstart', function(e){ e.preventDefault(); });
   });
+  /* --- smooth orbit loop: velocity eases in/out, never jerks --- */
+  function orbitPaused(){
+    return reduced || editing || opening || !!drag || document.hidden ||
+      !splashDone || lockEl.classList.contains('show') ||
+      bg.classList.contains('show') || Date.now()<returningUntil;
+  }
+  function orbitTick(now){
+    requestAnimationFrame(orbitTick);
+    if(!orbitLast){ orbitLast=now; return; }
+    var dt=Math.min(50, now-orbitLast); orbitLast=now;
+    var target=orbitPaused()?0:1;
+    orbitVel += (target-orbitVel)*Math.min(1,dt/650);
+    if(orbitVel<0.001 && target===0){
+      orbitVel=0;
+      if(editing) document.body.classList.remove('orbiting');
+      return;
+    }
+    orbitAngle += orbitVel * (Math.PI*2/36000) * dt; /* one turn / 36s */
+    if(orbitAngle>Math.PI*2) orbitAngle-=Math.PI*2;
+    render();
+  }
   window.addEventListener('resize', render);
   /* Back from an opened app (bfcache): reset the expand state. */
   window.addEventListener('pageshow', function(e){
     if (!e.persisted) return;
-    opening=false; drag=null;
+    opening=false; drag=null; returningUntil=0; orbitLast=0;
     document.body.classList.remove('opening-app');
     centre.classList.remove('hot');
-    cards.forEach(function(c){ c.classList.remove('opening','dragging'); });
+    cards.forEach(function(c){ c.classList.remove('opening','dragging','returning'); });
     render();
   });
+  if(!reduced) document.body.classList.add('orbiting');
+  requestAnimationFrame(orbitTick);
   applyOrder();
 
   if (lockHash() && !sessionUnlocked()) showLock(); else { markSessionUnlocked(); unlocked = true; playSplash(); }
@@ -535,7 +578,7 @@
 </script>
 <script>
 if("serviceWorker" in navigator){
-  /* v137-v140: never let the SW script itself come from HTTP cache, ask for
+  /* v137-v141: never let the SW script itself come from HTTP cache, ask for
      an update on every open / return-to-front, and reload once when a
      new worker takes control so the new page shows immediately. */
   var hubReloading=false;
@@ -549,7 +592,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=140",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=141",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
