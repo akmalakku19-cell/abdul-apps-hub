@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:147 -->
+<!-- APP_VERSION:148 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -189,7 +189,7 @@
       <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
     </a>
 
-    <a class="card" data-id="expenses" href="../expenses-tracker/?from=hub&v=90">
+    <a class="card" data-id="expenses" href="../expenses-tracker/?from=hub&v=91">
       <span class="logo logo-exp"><img src="expenses-logo.png" alt="Expenses Tracker wallet logo"></span>
       <span class="card-text">
         <span class="card-title">Expenses Tracker</span>
@@ -203,14 +203,14 @@
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v147</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v148</div>
   </footer>
 </main>
 
 <script>
 (function () {
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 147;
+  var HUB_VERSION = 148;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -645,7 +645,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=147",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=148",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
