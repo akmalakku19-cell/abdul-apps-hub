@@ -1,4 +1,4 @@
-/* Abdul Apps hub — v172 Gold Coin links — Expenses v114, Turf v30, Staff v22, Farm v26 (v154 fit fix kept) (standalone safe-area top so Edit/settings are not pushed under the status bar; one-screen centred layout), Expenses v108 link, no double-tap zoom, premium carousel + swipe up to open, cards name + logo only (Clean Dark Swipe Carousel, premium depth; cache force-update fix from v137 kept).
+/* Abdul Apps hub — v173 Seven-Day Bars link — Expenses v115, Turf v30, Staff v22, Farm v26 (v154 fit fix kept) (standalone safe-area top so Edit/settings are not pushed under the status bar; one-screen centred layout), Expenses v108 link, no double-tap zoom, premium carousel + swipe up to open, cards name + logo only (Clean Dark Swipe Carousel, premium depth; cache force-update fix from v137 kept).
    Problem (v136 and earlier): navigations were cache-first with
    ignoreSearch, so a force reload like ?v=136 was answered with the
    OLD cached page and the new design never showed on the phone.
@@ -7,7 +7,7 @@
    with background refresh, and ?fresh= always bypasses to network.
    Only hub files are cached; linked apps keep their own handling.
    PIN/data live in local/session storage — untouched by cache clears. */
-var CACHE = "hub-v172";
+var CACHE = "hub-v173";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./turf-logo.jpg", "./expenses-logo.png", "./farm-logo.png", "./staff-logo.png"];
