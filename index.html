@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:181 -->
+<!-- APP_VERSION:182 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -171,7 +171,7 @@
 
   <div class="carousel-wrap" id="carousel" aria-label="Apps — side swipe to select, swipe the centre card up to open">
   <nav class="cards" aria-label="Abdul's apps">
-    <a class="card" data-id="ledger" href="../champions-arena-turf-ledger/?from=hub&v=33">
+    <a class="card" data-id="ledger" href="../champions-arena-turf-ledger/?from=hub&v=34">
       <span class="logo logo-turf"><img src="turf-logo.jpg" alt="Champions Arena original logo"></span>
       <span class="card-text">
         <span class="card-title">Champions Arena Turf Ledger</span>
@@ -209,7 +209,7 @@
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v181</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v182</div>
   </footer>
 </main>
 
@@ -652,7 +652,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=181",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=182",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
