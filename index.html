@@ -179,7 +179,7 @@
       <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
     </a>
 
-    <a class="card" data-id="staff" href="../champions-arena-booking/?v=25">
+    <a class="card" data-id="staff" href="../champions-arena-booking/?v=26">
       <span class="logo logo-staff"><img src="staff-logo.png" alt="Staff Bookings Sunset Arch logo"></span>
       <span class="card-text">
         <span class="card-title">Staff Bookings</span>
@@ -209,7 +209,7 @@
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v183</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v184</div>
   </footer>
 </main>
 
@@ -652,7 +652,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=182",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=184",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
