@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:191 -->
+<!-- APP_VERSION:192 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -179,7 +179,7 @@
       <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
     </a>
 
-    <a class="card" data-id="staff" href="../champions-arena-booking/?v=31">
+    <a class="card" data-id="staff" href="../champions-arena-booking/?v=32">
       <span class="logo logo-staff"><img src="staff-logo.png" alt="Staff Bookings Sunset Arch logo"></span>
       <span class="card-text">
         <span class="card-title">Staff Bookings</span>
@@ -209,7 +209,7 @@
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v191</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v192</div>
   </footer>
 </main>
 
@@ -217,7 +217,7 @@
 (function () {
   if (window.navigator.standalone) document.body.classList.add("standalone");
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 191;
+  var HUB_VERSION = 192;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -237,7 +237,7 @@
     if (!navigator.onLine || !window.caches || !caches.keys) return;
     caches.keys().then(function(keys){
       return Promise.all(keys.filter(function(k){
-        return (k.indexOf('ca-staff-')===0 && k!=='ca-staff-v31') ||
+        return (k.indexOf('ca-staff-')===0 && k!=='ca-staff-v32') ||
                (k.indexOf('turf-')===0 && k!=='turf-v40');
       }).map(function(k){ return caches.delete(k); }));
     }).catch(function(){});
@@ -666,7 +666,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=191",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=192",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
