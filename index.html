@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION:190 -->
+<!-- APP_VERSION:191 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -171,7 +171,7 @@
 
   <div class="carousel-wrap" id="carousel" aria-label="Apps — side swipe to select, swipe the centre card up to open">
   <nav class="cards" aria-label="Abdul's apps">
-    <a class="card" data-id="ledger" href="../champions-arena-turf-ledger/?from=hub&v=39">
+    <a class="card" data-id="ledger" href="../champions-arena-turf-ledger/?from=hub&v=40">
       <span class="logo logo-turf"><img src="turf-logo.jpg" alt="Champions Arena original logo"></span>
       <span class="card-text">
         <span class="card-title">Champions Arena Turf Ledger</span>
@@ -179,7 +179,7 @@
       <span class="shiftbtns"><span class="shiftbtn" data-shift="-1" role="button" aria-label="Shift left">‹</span><span class="shiftbtn" data-shift="1" role="button" aria-label="Shift right">›</span></span>
     </a>
 
-    <a class="card" data-id="staff" href="../champions-arena-booking/?v=30">
+    <a class="card" data-id="staff" href="../champions-arena-booking/?v=31">
       <span class="logo logo-staff"><img src="staff-logo.png" alt="Staff Bookings Sunset Arch logo"></span>
       <span class="card-text">
         <span class="card-title">Staff Bookings</span>
@@ -209,7 +209,7 @@
   <footer>
     <div class="foot-line">All your apps, one place</div>
     <div class="foot-sub">Champions Arena &bull; Staff Bookings &bull; Abdul Latheef Farm &bull; Expenses Tracker</div>
-    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v190</div>
+    <div class="foot-sub" id="hubVersion" style="opacity:.55;font-size:11px">Hub v191</div>
   </footer>
 </main>
 
@@ -217,7 +217,7 @@
 (function () {
   if (window.navigator.standalone) document.body.classList.add("standalone");
   /* Auto-fresh: newest app pages every hub open, no manual cache clear */
-  var HUB_VERSION = 190;
+  var HUB_VERSION = 191;
   (function freshLinks(){
     var t = Date.now();
     document.querySelectorAll('a[href*="champions-arena-turf-ledger"],a[href*="champions-arena-booking"],a[href*="abdul-latheef-farm"],a[href*="expenses-tracker"]').forEach(function(a){
@@ -237,8 +237,8 @@
     if (!navigator.onLine || !window.caches || !caches.keys) return;
     caches.keys().then(function(keys){
       return Promise.all(keys.filter(function(k){
-        return (k.indexOf('ca-staff-')===0 && k!=='ca-staff-v30') ||
-               (k.indexOf('turf-')===0 && k!=='turf-v39');
+        return (k.indexOf('ca-staff-')===0 && k!=='ca-staff-v31') ||
+               (k.indexOf('turf-')===0 && k!=='turf-v40');
       }).map(function(k){ return caches.delete(k); }));
     }).catch(function(){});
   })();
@@ -666,7 +666,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js?v=190",{updateViaCache:"none"}).then(function(reg){
+    navigator.serviceWorker.register("sw.js?v=191",{updateViaCache:"none"}).then(function(reg){
       function ask(){ try{ reg.update(); }catch(e){} }
       ask();
       document.addEventListener("visibilitychange",function(){ if(!document.hidden) ask(); });
